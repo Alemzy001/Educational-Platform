@@ -1,1 +1,301 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALVIRO | Examination</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 18px;
+    font-family: Arial, sans-serif;
+    background: #eef3ff;
+    color: #172554;
+}
+.container {
+    max-width: 750px;
+    margin: 20px auto;
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #00000012;
+}
+h1 { color: #2563eb; text-align: center; }
+#timer {
+    background: #172554;
+    color: white;
+    padding: 13px;
+    text-align: center;
+    border-radius: 9px;
+    font-weight: bold;
+}
+#question { font-size: 19px; line-height: 1.6; }
+.option {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #172554;
+    cursor: pointer;
+}
+.option.selected {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+}
+button {
+    padding: 12px 18px;
+    margin: 5px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled { opacity: .4; }
+#message { line-height: 1.5; }
+#examArea, #finishArea { display: none; }
+#navigation {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h1>ALVIRO CBT</h1>
+    <p id="status">Preparing your examination...</p>
+
+    <div id="timer">Time: --:--</div>
+    <p id="message"></p>
+
+    <div id="examArea">
+        <p id="progress"></p>
+        <h3 id="subject"></h3>
+        <div id="question"></div>
+        <div id="options"></div>
+
+        <div id="navigation">
+            <button id="previousBtn" onclick="previousQuestion()">Previous</button>
+            <button id="nextBtn" onclick="nextQuestion()">Next</button>
+        </div>
+
+        <button onclick="finishExam()">Submit Examination</button>
+    </div>
+
+    <div id="finishArea">
+        <h2>Examination submitted</h2>
+        <p id="finishMessage"></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+let questions = [];
+let answers = {};
+let currentQuestion = 0;
+let timeLeft = 0;
+let timerInterval;
+let submitted = false;
+
+const setup = JSON.parse(
+    localStorage.getItem("alviroExamSetup") || "null"
+);
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+async function loadQuestions() {
+    if (!setup || !setup.subjects || !setup.questionCount) {
+        document.getElementById("status").textContent =
+            "No examination setup found.";
+        document.getElementById("message").textContent =
+            "Please return to CBT setup and configure your examination.";
+        return;
+    }
+
+    document.getElementById("status").textContent =
+        "Loading questions from ALVIRO database...";
+
+    let allocations = {};
+
+    if (setup.mode === "utme") {
+        allocations["Use of English"] = 60;
+        setup.subjects.filter(s => s !== "Use of English")
+            .forEach(s => allocations[s] = 40);
+    } else {
+        const base = Math.floor(
+            setup.questionCount / setup.subjects.length
+        );
+        let remainder = setup.questionCount % setup.subjects.length;
+
+        setup.subjects.forEach(subject => {
+            allocations[subject] = base + (remainder > 0 ? 1 : 0);
+            remainder--;
+        });
+    }
+
+    for (const subject of setup.subjects) {
+        const { data, error } = await window.alviroSupabase.rpc(
+            "get_exam_questions",
+            {
+                p_subjects: [subject],
+                p_limit: allocations[subject]
+            }
+        );
+
+        if (error) {
+            document.getElementById("status").textContent =
+                "Unable to load questions.";
+            document.getElementById("message").textContent =
+                error.message;
+            return;
+        }
+
+        if (data) questions.push(...data);
+    }
+
+    questions = shuffle(questions);
+
+    if (questions.length === 0) {
+        document.getElementById("status").textContent =
+            "No questions available.";
+        document.getElementById("message").textContent =
+            "There are currently no active questions for your selected subjects.";
+        return;
+    }
+
+    if (questions.length < setup.questionCount) {
+        document.getElementById("message").textContent =
+            `Only ${questions.length} questions are currently available in your selected subjects.`;
+    }
+
+    timeLeft = (setup.mode === "utme" ? 120 :
+        (setup.durationMinutes || 60)) * 60;
+
+    document.getElementById("status").textContent =
+        "Your examination is ready.";
+
+    document.getElementById("examArea").style.display = "block";
+
+    showQuestion();
+    startTimer();
+}
+
+function showQuestion() {
+    const q = questions[currentQuestion];
+
+    document.getElementById("progress").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    document.getElementById("subject").textContent = q.subject;
+
+    document.getElementById("question").textContent =
+        q.question_text;
+
+    const optionsArea = document.getElementById("options");
+    optionsArea.innerHTML = "";
+
+    ["A", "B", "C", "D"].forEach(letter => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = `${letter}. ${q.options[letter]}`;
+
+        if (answers[q.id] === letter) {
+            button.classList.add("selected");
+        }
+
+        button.onclick = () => {
+            answers[q.id] = letter;
+            showQuestion();
+        };
+
+        optionsArea.appendChild(button);
+    });
+
+    document.getElementById("previousBtn").disabled =
+        currentQuestion === 0;
+
+    document.getElementById("nextBtn").disabled =
+        currentQuestion === questions.length - 1;
+}
+
+function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+}
+
+function startTimer() {
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
+            finishExam();
+        }
+    }, 1000);
+}
+
+function updateTimer() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+
+    document.getElementById("timer").textContent =
+        `Time: ${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function finishExam() {
+    if (submitted) return;
+
+    if (!confirm("Are you sure you want to submit your examination?")) {
+        return;
+    }
+
+    submitted = true;
+    clearInterval(timerInterval);
+
+    localStorage.setItem(
+        "alviroExamAnswers",
+        JSON.stringify(answers)
+    );
+
+    document.getElementById("examArea").style.display = "none";
+    document.getElementById("finishArea").style.display = "block";
+    document.getElementById("timer").style.display = "none";
+
+    document.getElementById("finishMessage").textContent =
+        `${Object.keys(answers).length} of ${questions.length} questions answered. Secure result processing will be connected next.`;
+
+    document.getElementById("status").textContent =
+        "Examination session ended.";
+}
+
+loadQuestions();
+</script>
+</body>
+</html>
+
