@@ -17,6 +17,7 @@
         <div id="options"></div>
 
         <p id="progress"></p>
+        <h3 id="timer">Time: 05:00</h3>
 
         <button onclick="previousQuestion()">Previous</button>
         <button onclick="nextQuestion()">Next</button>
@@ -59,6 +60,22 @@ const questions = [
 ];
 
 let currentQuestion = 0;
+    let timeLeft = 300;
+
+const timerInterval = setInterval(function() {
+    timeLeft--;
+
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+
+    document.getElementById("timer").textContent =
+        `Time: ${minutes}:${seconds.toString().padStart(2, "0")}`;
+
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitExam();
+    }
+}, 1000);
 let userAnswers = Array(questions.length).fill(null);
 
 function showQuestion() {
