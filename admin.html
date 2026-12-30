@@ -378,6 +378,19 @@ async function saveQuestionsToSupabase() {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+    <script>
+(async function protectAdmin() {
+  const { data: { user }, error } =
+    await window.alviroSupabase.auth.getUser();
+
+  const ADMIN_UID = "18bfd7d1-f65d-4eb3-8256-fad817b51f28";
+
+  if (error || !user || user.id !== ADMIN_UID) {
+    await window.alviroSupabase.auth.signOut();
+    window.location.replace("admin-login.html");
+  }
+})();
+    </script>
 </body>
 </html>
 
