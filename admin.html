@@ -1,1 +1,319 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALVIRO | Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #172554;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 22px;
+}
+
+header h1 { margin: 0; }
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 22px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.stat-number {
+    font-size: 27px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    padding: 13px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background: #1e40af; }
+
+.note {
+    background: #eff6ff;
+    padding: 13px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+#preview {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+td, th {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px;
+    text-align: left;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALVIRO ADMIN</h1>
+    <p>Question Bank Management Centre</p>
+</header>
+
+<main>
+
+<h2>Dashboard Overview</h2>
+
+<div class="stats">
+    <div class="card">
+        <div class="stat-number" id="total">0</div>
+        Total Questions
+    </div>
+
+    <div class="card">
+        <div class="stat-number">5</div>
+        Subjects
+    </div>
+
+    <div class="card">
+        <div class="stat-number">0</div>
+        Published Mocks
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Bulk Question Import</h2>
+
+    <p>Upload a CSV question file for preview and validation.</p>
+
+    <label>Choose CSV file</label>
+    <input type="file" id="csvFile" accept=".csv">
+
+    <div class="note">
+        CSV columns should be:<br>
+        subject, topic, difficulty, question, optionA, optionB,
+        optionC, optionD, answer, explanation
+        <br><br>
+        Answer should be A, B, C or D.
+    </div>
+
+    <h3>Or paste CSV questions</h3>
+
+    <textarea id="csvText" placeholder="Mathematics,Number Systems,Easy,Which is irrational?,0.5,√2,3/4,0.25,B,√2 is irrational"></textarea>
+
+    <button onclick="previewQuestions()">Preview Questions</button>
+
+    <div id="message"></div>
+    <div id="preview"></div>
+</section>
+
+<section class="panel">
+    <h2>Question Bank</h2>
+    <p>Manage questions by subject, topic and difficulty.</p>
+
+    <select id="subjectFilter">
+        <option value="">All Subjects</option>
+        <option>Use of English</option>
+        <option>Mathematics</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+    </select>
+
+    <p class="note">
+        The connected question database and editing controls
+        will be added in the next development stage.
+    </p>
+</section>
+
+<a href="dashboard.html">Return to Student Dashboard</a>
+
+</main>
+
+<script src="question-bank.js"></script>
+
+<script>
+let importedQuestions = [];
+
+function parseCSVLine(line) {
+    const values = [];
+    let current = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+
+        if (char === '"' && line[i + 1] === '"' && insideQuotes) {
+            current += '"';
+            i++;
+        } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+        } else if (char === ',' && !insideQuotes) {
+            values.push(current.trim());
+            current = "";
+        } else {
+            current += char;
+        }
+    }
+
+    values.push(current.trim());
+    return values;
+}
+
+function previewQuestions() {
+    const text = document.getElementById("csvText").value.trim();
+    const message = document.getElementById("message");
+    const preview = document.getElementById("preview");
+
+    if (!text) {
+        message.textContent = "Please paste your CSV questions first.";
+        return;
+    }
+
+    const lines = text.split(/\r?\n/).filter(line => line.trim());
+    const rows = lines.map(parseCSVLine);
+
+    const validSubjects = [
+        "Use of English", "Mathematics",
+        "Physics", "Chemistry", "Biology"
+    ];
+
+    const validAnswers = ["A", "B", "C", "D"];
+
+    const questions = [];
+    const errors = [];
+
+    rows.forEach((row, index) => {
+        if (row.length !== 10) {
+            errors.push(`Row ${index + 1}: Expected 10 columns.`);
+            return;
+        }
+
+        const [subject, topic, difficulty, question,
+            a, b, c, d, answer, explanation] = row;
+
+        if (!validSubjects.includes(subject)) {
+            errors.push(`Row ${index + 1}: Invalid subject.`);
+            return;
+        }
+
+        if (!validAnswers.includes(answer.toUpperCase())) {
+            errors.push(`Row ${index + 1}: Answer must be A, B, C or D.`);
+            return;
+        }
+
+        if ([topic, difficulty, question, a, b, c, d, explanation]
+            .some(value => !value)) {
+            errors.push(`Row ${index + 1}: Missing information.`);
+            return;
+        }
+
+        questions.push({
+            subject,
+            topic,
+            difficulty,
+            question,
+            options: [a, b, c, d],
+            answer: ["A", "B", "C", "D"].indexOf(answer.toUpperCase()),
+            explanation
+        });
+    });
+
+    importedQuestions = questions;
+
+    document.getElementById("total").textContent =
+        questionBank.length + questions.length;
+
+    message.innerHTML =
+        `<p>Valid questions: ${questions.length}</p>` +
+        `<p>Errors: ${errors.length}</p>` +
+        errors.map(error => `<p>${error}</p>`).join("");
+
+    preview.innerHTML = `
+        <h3>Import Preview</h3>
+        <p>Showing up to the first 10 valid questions.</p>
+        <table>
+            <tr>
+                <th>Subject</th>
+                <th>Topic</th>
+                <th>Question</th>
+            </tr>
+            ${questions.slice(0, 10).map(q => `
+                <tr>
+                    <td>${q.subject}</td>
+                    <td>${q.topic}</td>
+                    <td></td>
+                </tr>
+            `).join("")}
+        </table>
+    `;
+}
+
+document.getElementById("csvFile").addEventListener("change", function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        document.getElementById("csvText").value = event.target.result;
+        previewQuestions();
+    };
+
+    reader.readAsText(file);
+});
+</script>
+
+</body>
+</html>
+
