@@ -1,1 +1,158 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALVIRO | CBT Centre</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        header p {
+            color: #bfdbfe;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+            padding: 25px 18px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+        }
+
+        .exam-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .exam-card h3 {
+            margin-top: 0;
+            color: #1d4ed8;
+        }
+
+        .exam-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        .secondary {
+            background: #172554;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALVIRO CBT CENTRE</h1>
+    <p>Your examination. Your progress. Your future.</p>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome to the CBT Centre</h2>
+        <p>
+            Prepare for examinations, practise different subjects
+            and monitor your academic progress.
+        </p>
+    </section>
+
+    <section class="exam-card">
+        <h3>Custom Practice</h3>
+        <p>
+            Create your own examination. Select your subjects
+            and choose the number of questions you want to attempt.
+        </p>
+        <a href="cbt-setup.html" class="btn">
+            Set Up Practice
+        </a>
+    </section>
+
+    <section class="exam-card">
+        <h3>UTME Mock Examination</h3>
+        <p>
+            Experience a structured 180-question UTME-style
+            practice examination with a two-hour duration.
+        </p>
+        <a href="cbt-setup.html" class="btn secondary">
+            Start UTME Mock
+        </a>
+    </section>
+
+    <section class="exam-card">
+        <h3>My Results</h3>
+        <p>
+            View your examination scores, review your answers
+            and track your learning progress.
+        </p>
+        <a href="#" class="btn secondary"
+           onclick="alert('Your results dashboard is coming soon!'); return false;">
+            View Results
+        </a>
+    </section>
+
+    <a href="dashboard.html" class="btn secondary">
+        Back to Dashboard
+    </a>
+
+</main>
+
+<footer>
+    © 2026 ALVIRO. Your Potential. Our Mission.
+</footer>
+
+</body>
+</html>
+
