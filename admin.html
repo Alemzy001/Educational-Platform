@@ -273,6 +273,9 @@ function previewQuestions() {
 
     importedQuestions = questions;
 
+    document.getElementById("downloadBtn").hidden =
+    questions.length === 0 || errors.length > 0;
+
     document.getElementById("total").textContent =
         questionBank.length + questions.length;
 
