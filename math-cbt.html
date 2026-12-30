@@ -29,6 +29,104 @@
         <button onclick="location.reload()">Try Again</button>
     </div>
 
+<script>
+const questions = [
+    {
+        question: "Solve: 2x + 5 = 15",
+        options: ["A. 3", "B. 5", "C. 7", "D. 10"],
+        answer: 1
+    },
+    {
+        question: "Evaluate: 3² + 4²",
+        options: ["A. 12", "B. 25", "C. 49", "D. 7"],
+        answer: 1
+    },
+    {
+        question: "If x = 4, find 2x².",
+        options: ["A. 16", "B. 24", "C. 32", "D. 64"],
+        answer: 2
+    },
+    {
+        question: "What is the value of √144?",
+        options: ["A. 10", "B. 11", "C. 12", "D. 14"],
+        answer: 2
+    },
+    {
+        question: "Factorise: x² - 9",
+        options: ["A. (x - 3)(x + 3)", "B. (x - 9)(x + 1)", "C. (x - 3)²", "D. (x + 9)(x - 1)"],
+        answer: 0
+    }
+];
+
+let currentQuestion = 0;
+let userAnswers = Array(questions.length).fill(null);
+
+function showQuestion() {
+    const q = questions[currentQuestion];
+
+    document.getElementById("question").textContent =
+        q.question;
+
+    document.getElementById("progress").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    document.getElementById("options").innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+
+        button.textContent = option;
+        button.style.display = "block";
+        button.style.margin = "10px 0";
+        button.style.padding = "12px";
+        button.style.width = "100%";
+
+        if (userAnswers[currentQuestion] === index) {
+            button.style.background = "#2563eb";
+            button.style.color = "white";
+        }
+
+        button.onclick = function() {
+            userAnswers[currentQuestion] = index;
+            showQuestion();
+        };
+
+        document.getElementById("options").appendChild(button);
+    });
+}
+
+function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+}
+
+function submitExam() {
+    let score = 0;
+
+    questions.forEach((q, index) => {
+        if (userAnswers[index] === q.answer) {
+            score++;
+        }
+    });
+
+    document.getElementById("exam").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("score").textContent =
+        `${score} / ${questions.length}`;
+}
+
+showQuestion();
+</script>
+
 </body>
 </html>
 
