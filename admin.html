@@ -314,6 +314,27 @@ document.getElementById("csvFile").addEventListener("change", function() {
 
     reader.readAsText(file);
 });
+    function downloadQuestions() {
+    if (importedQuestions.length === 0) {
+        alert("No valid questions to export.");
+        return;
+    }
+
+    const data = JSON.stringify(importedQuestions, null, 2);
+
+    const blob = new Blob([data], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "alviro-questions.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+    }
 </script>
 
 </body>
