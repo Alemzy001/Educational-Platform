@@ -1,1 +1,266 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALVIRO | CBT Setup</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            background: #eef3ff;
+            color: #172554;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1d4ed8;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-top: 25px;
+        }
+
+        .mode {
+            display: block;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            margin: 12px 0;
+            cursor: pointer;
+        }
+
+        .mode input {
+            margin-right: 8px;
+        }
+
+        .subject {
+            display: block;
+            padding: 12px;
+            background: #f1f5f9;
+            margin: 9px 0;
+            border-radius: 8px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        .info {
+            background: #eff6ff;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 25px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        #message {
+            color: #dc2626;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>ALVIRO CBT CENTRE</h1>
+    <p class="subtitle">Configure your examination</p>
+
+    <h2>1. Choose Examination Type</h2>
+
+    <label class="mode">
+        <input type="radio" name="mode" value="custom" checked>
+        Custom Practice
+        <p>Choose your subjects and number of questions.</p>
+    </label>
+
+    <label class="mode">
+        <input type="radio" name="mode" value="utme">
+        UTME Mock Examination
+        <p>Standard 180-question examination.</p>
+    </label>
+
+    <h2>2. Select Your Subjects</h2>
+
+    <label class="subject">
+        <input type="checkbox" checked disabled>
+        Use of English (Compulsory)
+    </label>
+
+    <label class="subject">
+        <input type="checkbox" class="extra" value="Mathematics">
+        Mathematics
+    </label>
+
+    <label class="subject">
+        <input type="checkbox" class="extra" value="Physics">
+        Physics
+    </label>
+
+    <label class="subject">
+        <input type="checkbox" class="extra" value="Chemistry">
+        Chemistry
+    </label>
+
+    <label class="subject">
+        <input type="checkbox" class="extra" value="Biology">
+        Biology
+    </label>
+
+    <div id="customSettings">
+        <h2>3. Number of Questions</h2>
+        <input
+            type="number"
+            id="questionCount"
+            min="10"
+            max="180"
+            value="40"
+        >
+        <p>Choose between 10 and 180 questions.</p>
+    </div>
+
+    <div id="utmeInfo" class="info hidden">
+        <strong>UTME Mock Format</strong><br>
+        Total Questions: 180<br>
+        Use of English: 60<br>
+        Each selected subject: 40<br>
+        Examination Duration: 2 Hours
+        <p>You must select exactly three additional subjects.</p>
+    </div>
+
+    <div id="message"></div>
+
+    <button onclick="saveSetup()">Continue to Examination</button>
+
+</div>
+
+<script>
+    const modeInputs = document.querySelectorAll('input[name="mode"]');
+    const customSettings = document.getElementById("customSettings");
+    const utmeInfo = document.getElementById("utmeInfo");
+    const extraSubjects = document.querySelectorAll(".extra");
+
+    function updateMode() {
+        const mode = document.querySelector(
+            'input[name="mode"]:checked'
+        ).value;
+
+        customSettings.classList.toggle("hidden", mode === "utme");
+        utmeInfo.classList.toggle("hidden", mode !== "utme");
+    }
+
+    modeInputs.forEach(input => {
+        input.addEventListener("change", updateMode);
+    });
+
+    function saveSetup() {
+        const mode = document.querySelector(
+            'input[name="mode"]:checked'
+        ).value;
+
+        const selectedSubjects = Array.from(extraSubjects)
+            .filter(subject => subject.checked)
+            .map(subject => subject.value);
+
+        const subjects = ["Use of English", ...selectedSubjects];
+
+        let questionCount;
+
+        if (selectedSubjects.length === 0) {
+            document.getElementById("message").textContent =
+                "Please select at least one additional subject.";
+            return;
+        }
+
+        if (mode === "utme" && selectedSubjects.length !== 3) {
+            document.getElementById("message").textContent =
+                "UTME Mock requires exactly three additional subjects.";
+            return;
+        }
+
+        if (mode === "utme") {
+            questionCount = 180;
+        } else {
+            questionCount = Number(
+                document.getElementById("questionCount").value
+            );
+
+            if (!Number.isInteger(questionCount) ||
+                questionCount < 10 || questionCount > 180) {
+                document.getElementById("message").textContent =
+                    "Enter a valid question count between 10 and 180.";
+                return;
+            }
+        }
+
+        const setup = {
+            mode: mode,
+            subjects: subjects,
+            questionCount: questionCount,
+            durationMinutes: mode === "utme" ? 120 : null
+        };
+
+        localStorage.setItem("alviroExamSetup", JSON.stringify(setup));
+
+        document.getElementById("message").style.color = "#15803d";
+        document.getElementById("message").textContent =
+            "Your examination preferences have been saved!";
+    }
+
+    updateMode();
+</script>
+
+</body>
+</html>
+
