@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALVIRO | Learn Without Limits</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #071b3a;
+      color: #f4f7fc;
+      line-height: 1.6;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 8%;
+      border-bottom: 1px solid #263b59;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #45a0ff;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 22px;
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 100px 8% 85px;
+      max-width: 1000px;
+    }
+
+    .tag {
+      color: #45a0ff;
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 8vw, 72px);
+      line-height: 1.1;
+      margin: 20px 0;
+    }
+
+    h1 span {
+      color: #45a0ff;
+    }
+
+    .hero p {
+      max-width: 550px;
+      color: #c4d1e3;
+      font-size: 17px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #2487ff;
+      color: white;
+      padding: 14px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .features {
+      background: #f4f7fc;
+      color: #071b3a;
+      padding: 65px 8%;
+    }
+
+    .features h2 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .intro {
+      color: #64748b;
+      margin-bottom: 30px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border: 1px solid #e0e7f0;
+      border-radius: 12px;
+    }
+
+    .card h3 {
+      margin: 12px 0 8px;
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .symbol {
+      font-size: 30px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      color: #aabbd1;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      nav a {
+        margin-left: 10px;
+        font-size: 12px;
+      }
+
+      .hero {
+        padding: 75px 6%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">ALVIRO.</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#features">Explore</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="tag">THE FUTURE OF LEARNING</div>
+
+    <h1>
+      Unlock Your<br>
+      <span>Potential.</span>
+    </h1>
+
+    <p>
+      Discover a smarter way to learn, practise,
+      improve your skills and prepare for your future.
+    </p>
+
+    <a href="#features" class="btn">Explore ALVIRO →</a>
+  </section>
+
+  <section class="features" id="features">
+    <h2>What we're building</h2>
+
+    <p class="intro">
+      Powerful learning tools designed to help you move forward.
+    </p>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="symbol">📚</div>
+        <h3>Smart Learning</h3>
+        <p>Learn concepts with clear explanations and useful resources.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">💻</div>
+        <h3>CBT Practice</h3>
+        <p>Practise questions and build confidence through assessments.</p>
+      </div>
+
+      <div class="card">
+        <div class="symbol">📈</div>
+        <h3>Track Progress</h3>
+        <p>Follow your learning journey and identify areas to improve.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>ALVIRO — Your Potential. Our Mission.</p>
+    <p>© 2026 ALVIRO. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
